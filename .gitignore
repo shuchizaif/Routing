@@ -1,0 +1,11 @@
+node_modules/
+playwright-report/
+allure-results/
+test-results/
+.env
+.DS_Store
+.vite/
+coverage/
+.idea/
+.vscode/
+*.log
