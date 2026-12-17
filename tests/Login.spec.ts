@@ -6,7 +6,7 @@ test('Login Test', async ({ page }) => {
 
   await loginPage.goto();
   await loginPage.expectLoginFormVisible();
-  await loginPage.login('your-username', 'your-password');
+  await loginPage.login();
 
   await expect(page).toHaveURL(/ambitious-mushroom-0d5772d00\.7\.azurestaticapps\.net/);
 });

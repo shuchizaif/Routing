@@ -1,93 +1,100 @@
-import { test } from '@playwright/test';
-import { LoginPage } from '../pages/LoginPage';
+import { test, expect } from '@playwright/test';
 import { DashboardPage } from '../pages/DashboardPage';
 
 test('User should land on Dashboard after login', async ({ page }) => {
-  const loginPage = new LoginPage(page);
+
   const dashboardPage = new DashboardPage(page);
 
-  await loginPage.goto();
-  await loginPage.expectLoginFormVisible();
-  await loginPage.login('deepak.vats@Route.com', 'Deliverit@2026');
-
- 
-
-  await dashboardPage.gotoDashboard();
-  console.log('User has navigated to the Dashboard page clicking on the Dashboard link in the navigation bar.');
+  // Step 1: Open URL and login
+ // await dashboardPage.gotoUrl();
+  //await dashboardPage.loginWithValidCredentials();
    
-   await dashboardPage.waitForDashboard();
-  console.log('User has successfully landed on the Dashboard page.');
-  console.log('Warehouse has been selected as "DeliverIT Gurgaon" from the dropdown now.');
-  await dashboardPage.selectDate(30,"September");
-  await page.waitForTimeout(5000);
 
-  const totalRoutesText = await dashboardPage.getStandardTotalRoutesValue();
-  const totalRoutes = Number(totalRoutesText?.trim() ?? '0');
-  console.log(`Total Routes in Standard Order: ${totalRoutes}`);
+  // Step 2: Navigate to Dashboard
+  await dashboardPage.gotoDashboard();
+  //await dashboardPage.selectWarehouse();
+  await dashboardPage.selectDate(20, 'November');
 
-  const jobs = await dashboardPage.getJobsFromDB();
-  const dbCount = Number(jobs?.count ?? '0');
+  await expect(page.getByText('Standard Routes Overview', { exact: true })).toBeVisible();
+  await expect(page.getByText('Quick Routes Overview', { exact: true })).toBeVisible();
 
-  console.log('UI Total Routes =', totalRoutes);
-  console.log('DB Count =', dbCount);
+  // Step 3: Fetch all UI dashboard metrics
+  const allDashboardMetrics =
+    await dashboardPage.readAllDashboardRoutes();
 
-  if (totalRoutes === dbCount) {
-    console.log('Both values match');
-  } else {
-    console.log('Values do not match');
+  const { standardRoutes, quickRoutes } =
+    allDashboardMetrics.delayedRoutes;
+
+  console.log('STANDARD DELAYED ROUTES:', standardRoutes);
+  console.log('QUICK DELAYED ROUTES:', quickRoutes);
+
+  console.log(
+    'All dashboard metrics:',
+    JSON.stringify(allDashboardMetrics, null, 2)
+  );
+
+  // Step 4: Fetch Standard Routes count from DB
+ /* const standardjobs =
+    await dashboardPage.getTotalStandardRoutesFromDB();
+
+  const stdbCount = Number(standardjobs?.count ?? '0');
+
+  console.log(
+    'DB Count of Total Routes for Standard Type =',
+    stdbCount
+  );
+
+  // Step 5: Fetch Quick Routes count from DB
+  const quickjobs =
+    await dashboardPage.getTotalQuickRoutesFromDB();
+
+  const qdbCount = Number(quickjobs?.count ?? '0');
+
+  console.log(
+    'DB Count of Total Routes for Quick Type =',
+    qdbCount
+  );
+
+  // Step 6: Send UI metrics to n8n webhook
+  const webhookUrl = process.env.N8N_COMPARE_URL;
+
+  if (!webhookUrl) {
+    throw new Error(
+      'N8N_COMPARE_URL environment variable is not set'
+    );
   }
 
-  const uiOnTimeRoutesText = await dashboardPage.getOnTimeRoutesValue();
-  const uiOnTimeRoutes = Number(uiOnTimeRoutesText?.trim() ?? '0');
+  const response = await page.request.post(webhookUrl, {
 
-  const dbOnTimeRoutesValue = await dashboardPage.getOnTimeRoutesCount();
-  const dbOnTimeRoutes = Number(dbOnTimeRoutesValue?.count ?? '0');
+    headers: {
+      'X-API-Key': process.env.N8N_API_KEY ?? ''
+    },
 
-  console.log('UI On-time Routes =', uiOnTimeRoutes);
-  console.log('DB On-time Routes =', dbOnTimeRoutes);
+    data: {
+      warehouse: 'noida',
+      warehouseId: '1',
+      routeDate: '2026-10-22',
 
-  if (uiOnTimeRoutes === dbOnTimeRoutes) {
-    console.log('On-time routes match');
-  } else {
-    console.log('On-time routes do not match');
-  }
+      ui: {
+        standard: allDashboardMetrics.standardRoutes,
+        quick: allDashboardMetrics.quickRoutes,
+      },
 
-  const uiDelayedRoutesText = await dashboardPage.getDelayedRoutesValue();
-  const uiDelayedRoutes = Number(uiDelayedRoutesText?.trim() ?? '0');
+      orders: {
+        standard: allDashboardMetrics.standardOrders,
+        quick: allDashboardMetrics.quickOrders,
+      },
 
-  const dbDelayedRoutesValue = await dashboardPage.getDelayedRoutesCount();
-  const dbDelayedRoutes = Number(dbDelayedRoutesValue?.count ?? '0');
+      db: {
+        standard: stdbCount,
+        quick: qdbCount,
+      }
+    },
+  });
 
-  console.log('UI Delayed Routes =', uiDelayedRoutes);
-  console.log('DB Delayed Routes =', dbDelayedRoutes);
+  console.log('n8n response status:', response.status());
+  console.log('n8n response body:', await response.text());
 
-  if (uiDelayedRoutes === dbDelayedRoutes) {
-    console.log('Delayed routes match');
-  } else {
-    console.log('Delayed routes do not match');
-  }
-
-   /*const uiDispatchedRoutesText = await dashboardPage.getStandardDispatchedRoutesValue();
-  const uiDispatchedRoutes = Number(uiDispatchedRoutesText?.trim() ?? '0');
-
-  const dbDispatchedRoutesValue = await dashboardPage.getDispatchedRoutesCount();
-  const dbDispatchedRoutes = Number(dbDispatchedRoutesValue?.count ?? '0');
-
-  console.log('UI Dispatched Routes =', uiDispatchedRoutes);
-  console.log('DB Dispatched Routes =', dbDispatchedRoutes);
-
-  if (uiDispatchedRoutes === dbDispatchedRoutes) {
-    console.log('Dispatched routes match');
-  } else {
-    console.log('Dispatched routes do not match');
-  }*/
-
-
-
-
-
-
-
-
+  expect(response.ok()).toBeTruthy();*/
 
 });
